@@ -6,7 +6,8 @@ Reusable, production-tested Kubernetes infrastructure components for bare-metal 
 
 | Component | Version |
 |---|---|
-| Kubernetes | v1.35.0 |
+| Kubernetes | v1.36.5 |
+| Descheduler | v0.36.0 |
 | Envoy Gateway | v1.5.9 |
 | Gateway API | v1.4.0 |
 | Longhorn | v1.10.1 |
@@ -62,10 +63,11 @@ Reusable, production-tested Kubernetes infrastructure components for bare-metal 
 
 ### Descheduler
 
-- Automatic pod rebalancing across nodes
-- Optimizes cluster resource utilization
-- Handles node recovery after failures
-- Three profiles: aggressive, basic, conservative
+- Rebalances pods from overutilized to underutilized nodes (LowNodeUtilization)
+- Runs as a CronJob; each run evaluates the cluster once and exits
+- Control plane excluded from rebalancing via the policy's `nodeSelector`
+- Three profiles: aggressive (5 min), basic (10 min), conservative (30 min)
+- Utilization is based on pod requests; see each profile's README in `descheduler/examples/`
 
 ### Secrets Management
 
@@ -184,7 +186,7 @@ kubectl apply -k descheduler/examples/conservative/ # minimal disruption
 - **Automated Operations** — Descheduler handles pod rebalancing after node failures
 - **Zero Trust Networking** — Cloudflare Tunnel, no inbound firewall rules required
 - **Production-Grade** — Running real applications with CI/CD pipelines
-
+- **Automated Operations** — Descheduler rebalances pods when node utilization drifts
 ## Documentation
 
 - `gateway-api/README.md` — ingress-nginx → Envoy Gateway migration guide
@@ -198,8 +200,8 @@ kubectl apply -k descheduler/examples/conservative/ # minimal disruption
 
 - [vault-config-pub](https://github.com/catdevops1/vault-config-pub) — HashiCorp Vault + External Secrets Operator + AWS KMS auto-unseal
 - [crossplane](https://github.com/catdevops1/crossplane) — Cloudflare DNS and Zero Trust as code via Crossplane
-- [cluster-ai](https://github.com/catdevops1/cluster-ai) — Natural language Kubernetes assistant (FastAPI + React + Ollama + Claude)
+i- [cluster-ai](https://github.com/catdevops1/cluster-ai) — Natural language Kubernetes assistant (FastAPI + React + Ollama + Claude)
 
 ---
 
-*Last Updated: October 2026*
+*Last Updated: November 2026*
