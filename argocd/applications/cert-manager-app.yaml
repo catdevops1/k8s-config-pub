@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.21.2
+    helm:
+      releaseName: cert-manager   # matches the static-manifest install, so Argo CD adopts it cleanly
+      valuesObject:
+        crds:
+          enabled: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: false                # never auto-delete cert-manager resources; deleting the CRDs deletes every Certificate
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true      # cert-manager CRDs are too large for client-side apply

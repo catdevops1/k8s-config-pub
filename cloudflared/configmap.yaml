@@ -8,12 +8,22 @@ data:
     tunnel: <your-tunnel-id>
     credentials-file: /etc/cloudflared/creds/credentials.json
     ingress:
-      - hostname: app.yourdomain.com
+      # The service is an IP, so originServerName tells cloudflared which name
+      # to send as SNI and to verify Envoy's certificate against.
+      # It must be covered by main-tls (the wildcard covers every subdomain).
+      # Do not use noTLSVerify: true; it accepts any certificate, even an expired one.
+      - hostname: your-domain.com
         service: https://<envoy-gateway-metallb-ip>:443
         originRequest:
-          noTLSVerify: true
-      - hostname: argocd.yourdomain.com
+          originServerName: your-domain.com
+      - hostname: app.your-domain.com
         service: https://<envoy-gateway-metallb-ip>:443
         originRequest:
-          noTLSVerify: true
+          originServerName: app.your-domain.com
+      - hostname: argocd.your-domain.com
+        service: https://<envoy-gateway-metallb-ip>:443
+        originRequest:
+          originServerName: argocd.your-domain.com
       - service: http_status:404
+    # Note: cloudflared reads this file only at startup. After a change:
+    #   kubectl -n cloudflared rollout restart deploy cloudflared

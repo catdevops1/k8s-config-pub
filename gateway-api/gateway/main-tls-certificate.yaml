@@ -9,6 +9,10 @@ spec:
     name: letsencrypt-prod
     kind: ClusterIssuer
   dnsNames:
+    # A wildcard covers one level of subdomains but not the apex, so list both.
+    # Adding or retiring an app never requires editing this file.
     - your-domain.com
-    - app.your-domain.com
-    # Add all domains/subdomains served by this gateway
+    - "*.your-domain.com"
+    # Additional zones: add the apex + wildcard for each
+    # - other-domain.com
+    # - "*.other-domain.com"

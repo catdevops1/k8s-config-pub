@@ -9,9 +9,10 @@ spec:
     privateKeySecretRef:
       name: letsencrypt-prod
     solvers:
-      - http01:
-          gatewayHTTPRoute:
-            parentRefs:
-              - name: main-gateway
-                namespace: envoy-gateway-system
-                kind: Gateway
+      # DNS-01 proves domain ownership with a TXT record via the Cloudflare API.
+      # No inbound traffic needed, so it works behind Cloudflare Tunnel, WAF and Access.
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token   # created by external-secrets-configs/cert-manager
+              key: api-token
